@@ -1,0 +1,228 @@
+<template>
+  <div class="demo-page">
+    <div class="hero slds-p-around_large">
+      <div class="slds-grid slds-wrap slds-grid_vertical-align-center">
+        <div class="slds-col slds-size_1-of-1 slds-large-size_8-of-12">
+          <p class="slds-text-heading_label slds-m-bottom_xx-small">
+            Technical assessment
+          </p>
+          <h1 class="slds-text-heading_large slds-m-bottom_x-small">
+            Cloudsmiths demo
+          </h1>
+          <p class="slds-text-body_regular slds-text-color_weak">
+            South African ID validation, persisted search analytics, and ZA
+            public/banking holidays for the year of birth (Calendarific).
+          </p>
+        </div>
+        <div
+          class="slds-col slds-size_1-of-1 slds-large-size_4-of-12 slds-text-align_right slds-m-top_small slds-large-m-top_none"
+        >
+          <lightning-badge
+            label="Id_Search__c"
+            class="slds-m-right_x-small slds-show_inline-block"
+          ></lightning-badge>
+          <lightning-badge
+            label="Named Credential"
+            variant="inverse"
+          ></lightning-badge>
+        </div>
+      </div>
+    </div>
+
+    <div class="slds-p-horizontal_medium slds-p-bottom_large">
+      <div class="slds-grid slds-wrap slds-gutters">
+        <div class="slds-col slds-size_1-of-1 slds-large-size_8-of-12">
+          <lightning-card
+            title="SA ID holiday lookup"
+            icon-name="standard:search"
+          >
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+              <c-inline-alert
+                message={validationMessage}
+                variant="error"
+              ></c-inline-alert>
+              <c-inline-alert
+                message={holidayError}
+                variant="error"
+              ></c-inline-alert>
+              <c-inline-alert
+                message={successMessage}
+                variant="success"
+              ></c-inline-alert>
+
+              <section
+                class="slds-m-bottom_medium info-panel slds-box slds-theme_shade"
+              >
+                <h2 class="slds-text-heading_small slds-m-bottom_x-small">
+                  What this page does
+                </h2>
+                <ul class="slds-list_dotted slds-text-body_small">
+                  <li>
+                    Accept a 13-digit South African ID and validate it
+                    (including Luhn).
+                  </li>
+                  <li>Decode DOB, gender, and SA citizenship for display.</li>
+                  <li>
+                    Persist each valid search on <code>Id_Search__c</code> and
+                    increment a counter.
+                  </li>
+                  <li>
+                    Call Calendarific for <code>country=ZA</code> and the birth
+                    year, then list holidays.
+                  </li>
+                </ul>
+              </section>
+
+              <c-sa-id-input
+                value={saId}
+                onvaluechange={handleInput}
+              ></c-sa-id-input>
+
+              <div
+                class="slds-m-top_medium slds-grid slds-grid_vertical-align-end"
+              >
+                <lightning-button
+                  variant="brand"
+                  label="Search"
+                  title="Search holidays for your birth year"
+                  onclick={handleSearch}
+                  disabled={searchDisabled}
+                  class="slds-m-right_small"
+                ></lightning-button>
+                <span class="slds-text-body_small slds-text-color_weak">
+                  Search stays disabled until the ID validates locally.
+                </span>
+              </div>
+
+              <template if:true={showSummary}>
+                <div
+                  class="slds-m-top_medium slds-grid slds-wrap slds-gutters_x-small"
+                >
+                  <div
+                    class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"
+                  >
+                    <article
+                      class="result-tile slds-box slds-text-align_center"
+                    >
+                      <p class="slds-text-body_small slds-text-color_weak">
+                        Date of birth
+                      </p>
+                      <p class="slds-text-heading_medium">{dobDisplay}</p>
+                    </article>
+                  </div>
+                  <div
+                    class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"
+                  >
+                    <article
+                      class="result-tile slds-box slds-text-align_center"
+                    >
+                      <p class="slds-text-body_small slds-text-color_weak">
+                        Birth year (API)
+                      </p>
+                      <p class="slds-text-heading_medium">{birthYearDisplay}</p>
+                    </article>
+                  </div>
+                  <div
+                    class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"
+                  >
+                    <article
+                      class="result-tile slds-box slds-text-align_center"
+                    >
+                      <p class="slds-text-body_small slds-text-color_weak">
+                        Gender
+                      </p>
+                      <p class="slds-text-heading_small">{summaryGender}</p>
+                    </article>
+                  </div>
+                  <div
+                    class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"
+                  >
+                    <article
+                      class="result-tile slds-box slds-text-align_center"
+                    >
+                      <p class="slds-text-body_small slds-text-color_weak">
+                        SA citizen
+                      </p>
+                      <p class="slds-text-heading_small">{saCitizenDisplay}</p>
+                    </article>
+                  </div>
+                  <div class="slds-col slds-size_1-of-1">
+                    <article
+                      class="result-tile result-tile--accent slds-box slds-text-align_center"
+                    >
+                      <p class="slds-text-body_small">
+                        Search count for this ID (User Story 3)
+                      </p>
+                      <p class="slds-text-heading_large">
+                        {searchCountDisplay}
+                      </p>
+                    </article>
+                  </div>
+                </div>
+              </template>
+
+              <c-holiday-list
+                holidays={holidays}
+                loading={loading}
+              ></c-holiday-list>
+            </div>
+          </lightning-card>
+        </div>
+
+        <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12">
+          <lightning-card title="Process checklist" icon-name="standard:task">
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+              <ol class="process-list slds-list_ordered slds-text-body_small">
+                <template for:each={processSteps} for:item="step">
+                  <li key={step.id} class="slds-item slds-m-bottom_small">
+                    <span class={step.textClass}>{step.label}</span>
+                  </li>
+                </template>
+              </ol>
+              <p
+                class="slds-text-body_small slds-text-color_weak slds-m-top_small"
+              >
+                After a successful search, confirm the checklist above against
+                this run. The audit table refreshes automatically.
+              </p>
+            </div>
+          </lightning-card>
+
+          <div class="slds-m-top_medium">
+            <lightning-card
+              title="Persisted searches (verification)"
+              icon-name="standard:related_list"
+            >
+              <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <p
+                  class="slds-text-body_small slds-text-color_weak slds-m-bottom_small"
+                >
+                  Masked SA IDs for demo review. Open the
+                  <strong>ID Searches</strong> tab or list view
+                  <em>Recently Updated</em> for full-field verification in
+                  Salesforce.
+                </p>
+                <template if:true={auditError}>
+                  <c-inline-alert
+                    message={auditError}
+                    variant="warning"
+                  ></c-inline-alert>
+                </template>
+                <template if:false={auditError}>
+                  <div class="audit-table-wrap">
+                    <lightning-datatable
+                      key-field="key"
+                      data={auditRows}
+                      columns={auditColumns}
+                      hide-checkbox-column
+                    ></lightning-datatable>
+                  </div>
+                </template>
+              </div>
+            </lightning-card>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

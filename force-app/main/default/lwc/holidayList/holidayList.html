@@ -1,0 +1,47 @@
+<template>
+  <section class="holiday-section slds-m-top_medium">
+    <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
+      <h2 class="slds-text-heading_small">
+        Banking / public holidays (South Africa)
+      </h2>
+      <lightning-badge
+        label="Calendarific API"
+        variant="inverse"
+      ></lightning-badge>
+    </div>
+    <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+      Holidays for the year of birth returned with <code>country=ZA</code> and
+      the decoded birth year.
+    </p>
+
+    <template if:true={loading}>
+      <div class="slds-is-relative slds-m-vertical_medium spinner-wrap">
+        <lightning-spinner
+          alternative-text="Loading holidays"
+          size="medium"
+        ></lightning-spinner>
+      </div>
+    </template>
+
+    <template if:false={loading}>
+      <template if:true={hasRows}>
+        <div class="datatable-wrap">
+          <lightning-datatable
+            key-field="rowKey"
+            data={holidays}
+            columns={columns}
+            hide-checkbox-column
+            show-row-number-column
+          ></lightning-datatable>
+        </div>
+      </template>
+      <template if:false={hasRows}>
+        <div class="slds-box slds-theme_shade slds-p-around_small">
+          <p class="slds-text-body_regular slds-text-color_weak">
+            Run a valid search to load holidays for your birth year.
+          </p>
+        </div>
+      </template>
+    </template>
+  </section>
+</template>

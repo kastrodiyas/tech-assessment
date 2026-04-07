@@ -1,0 +1,44 @@
+:host {
+    display: block;
+}
+
+.demo-page {
+    background: linear-gradient(180deg, #f3f3f3 0%, #ffffff 140px);
+    min-height: 100%;
+}
+
+.hero {
+    border-bottom: 1px solid #dddbda;
+    background: #ffffff;
+}
+
+.info-panel code {
+    font-size: 0.85em;
+}
+
+.result-tile {
+    border-radius: 0.25rem;
+    border: 1px solid #dddbda;
+    padding: 0.75rem;
+    min-height: 5rem;
+}
+
+.result-tile--accent {
+    border-color: #0176d3;
+    background: #f3f3f3;
+}
+
+.process-list .step-done {
+    color: #2e844a;
+    font-weight: 600;
+}
+
+.process-list .step-pending {
+    color: #706e6b;
+}
+
+.audit-table-wrap {
+    border-radius: 0.25rem;
+    overflow: hidden;
+    border: 1px solid #dddbda;
+}

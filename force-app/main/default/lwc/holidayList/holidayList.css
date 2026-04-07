@@ -1,0 +1,9 @@
+.spinner-wrap {
+    min-height: 4rem;
+}
+
+.datatable-wrap {
+    border-radius: 0.25rem;
+    overflow: hidden;
+    border: 1px solid #dddbda;
+}
